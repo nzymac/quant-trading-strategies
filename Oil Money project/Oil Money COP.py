@@ -11,7 +11,12 @@ import statsmodels.api as sm
 import seaborn as sns
 import numpy as np
 from sklearn.model_selection import train_test_split
-os.chdir('k:/')
+# [PORT] 原脚本硬编码了 Windows 盘符路径（如 'D:/'），移植时改为自动定位仓库内 data/ 目录
+_here = os.path.dirname(os.path.abspath(__file__))
+for _cand in (os.path.join(_here, 'data'), os.path.join(os.path.dirname(_here), 'data'), _here):
+    if os.path.isdir(_cand):
+        os.chdir(_cand)
+        break
 
 
 # In[2]:

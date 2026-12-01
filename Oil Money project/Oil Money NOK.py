@@ -63,7 +63,12 @@ import seaborn as sns
 from sklearn.linear_model import ElasticNetCV as en 
 from statsmodels.tsa.stattools import adfuller as adf
 import os
-os.chdir('d:/')
+# [PORT] 原脚本硬编码了 Windows 盘符路径（如 'D:/'），移植时改为自动定位仓库内 data/ 目录
+_here = os.path.dirname(os.path.abspath(__file__))
+for _cand in (os.path.join(_here, 'data'), os.path.join(os.path.dirname(_here), 'data'), _here):
+    if os.path.isdir(_cand):
+        os.chdir(_cand)
+        break
 
 
 # In[2]:
@@ -129,8 +134,7 @@ def dual_axis_plot(xaxis,data1,data2,fst_color='r',
 dual_axis_plot(df.index,df['nok'],df['interest rate'],
                fst_color='#34262b',sec_color='#cb2800',
                fig_size=(10,5),x_label='Date',
-               y_label1='NOKJPY',y_label2='Norges Bank Interest Rate 
-               %',
+               y_label1='NOKJPY',y_label2='Norges Bank Interest Rate %',
                legend1='NOKJPY',legend2='Interest Rate',
                grid=False,title='NOK vs Interest Rate')
 
@@ -478,9 +482,9 @@ om.profit(p,'nok')
 dic={}
 for holdingt in range(5,20):
     for stopp in np.arange(0.3,1.1,0.05):
-        signals=om.signal_generation(dataset,'brent','nok',om.oil_money \
-                                     holding_threshold=holdingt, \
-                                     stop=stopp)
+        # [PORT] 上游此处漏了函数调用的左括号（om.oil_money 后直接接关键字参数），移植时补上
+        signals=om.signal_generation(dataset,'brent','nok',
+                                     om.oil_money(holding_threshold=holdingt, stop=stopp))
         
         p=om.portfolio(signals,'nok')
         dic[holdingt,stopp]=p['asset'].iloc[-1]/p['asset'].iloc[0]-1

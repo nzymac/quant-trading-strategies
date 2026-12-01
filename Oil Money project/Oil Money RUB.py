@@ -10,7 +10,12 @@ import statsmodels.api as sm
 import matplotlib.pyplot as plt
 import re
 
-os.chdir('d:/')
+# [PORT] 原脚本硬编码了 Windows 盘符路径（如 'D:/'），移植时改为自动定位仓库内 data/ 目录
+_here = os.path.dirname(os.path.abspath(__file__))
+for _cand in (os.path.join(_here, 'data'), os.path.join(os.path.dirname(_here), 'data'), _here):
+    if os.path.isdir(_cand):
+        os.chdir(_cand)
+        break
 df=pd.read_csv('urals crude rubaud.csv')
 
 

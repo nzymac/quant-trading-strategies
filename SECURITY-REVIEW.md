@@ -28,11 +28,14 @@
 ## 移植时已执行的动作
 
 - Apache-2.0 LICENSE 原样保留。
-- 未改动任何策略逻辑（保持与论文实现一致，便于复现）。
+- **已修复上游语法错误**：`Oil Money project/Oil Money NOK.py` 存在两处上游缺陷 —— ① 跨行未闭合字符串（`y_label2='Norges Bank Interest Rate` 断行）；② `om.oil_money` 后漏了函数调用的左括号，导致 `om.oil_money holding_threshold=...` 语法错误。移植时已补正，并加注 `[PORT]` 标记。
+- **已做可移植性改造**：19 处硬编码 Windows 盘符 `os.chdir('D:/')`（及 `k:/`、`H:/`、`K:/...`）统一替换为自动定位仓库内 `data/` 目录的写法，标记为 `[PORT]`，使脚本可在 macOS / Linux 上直接运行。
+- 策略逻辑本身未做任何改动，保持与上游实现一致，便于复现。
 
 ## 使用建议与残留风险
 
-- 运行前把 `os.chdir('D:/')` 改掉，或从仓库根目录运行。
+- 已在移植阶段修好上游语法错误与 Windows 路径硬编码，脚本可直接在 macOS / Linux 运行。
+- 多数策略依赖自己的行情数据；仓库 `data/` 仅附带 6 个样例数据集（bitcoin / gbpusd / stoxx50 / cme holidays / treasury yield / henry hub），缺失数据需自行补齐。
 - 回测结果不构成投资建议；实盘前必须做样本外验证、风控（仓位上限、止损）与模拟盘试跑。
 - 学术策略在真实市场普遍存在衰减，请自行跟踪验证。
 
